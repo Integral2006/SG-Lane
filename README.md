@@ -8,7 +8,7 @@ The full runnable GFSR code will be released publicly once the paper is accepted
 
 ## Qualitative Comparison
 
-Columns are ground truth, CLRerNet, and GFSR (Ours).
+Columns are Ground-Truth, CLRerNet, and **GFSR (Ours)**.
 
 ### CULane
 
