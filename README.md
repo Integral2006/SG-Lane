@@ -10,15 +10,15 @@ The full runnable GFSR code will be released publicly once the paper is accepted
 
 Columns are Ground-Truth, CLRerNet, and **GFSR (Ours)**.
 
-### CULane
+### CULane Dataset
 
 ![CULane qualitative comparison across Normal, Crowd, Dazzle, Shadow, Noline, Arrow, Curve, Cross, and Night](figures/CULane.png)
 
-### CurveLanes
+### CurveLanes Dataset
 
 ![CurveLanes qualitative comparison of ground truth, CLRerNet, and GFSR](figures/CurveLanes.png)
 
-## Demo
+## Video Demo
 
 ![Multi-lane highway with vehicles on the left](demo/1.gif)
 
