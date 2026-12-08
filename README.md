@@ -32,25 +32,27 @@ At each training stage, the original regression offsets and SLR residuals first 
 
 At inference, the final-stage classification confidence and fidelity are fused as
 
-```math
-\mathrm{FCS}_j = \hat{p}_j^{*}\left[(1-\lambda)+\lambda\hat{q}_j^{*}\right].
-```
+<p align="center">
+<strong>FCS<sub>j</sub> = p&#770;<sub>j</sub><sup>&#42;</sup> [(1 − λ) + λq&#770;<sub>j</sub><sup>&#42;</sup>]</strong>
+</p>
 
-Here, $\hat{p}_j^{*}$ denotes classification confidence and $\hat{q}_j^{*}$ denotes predicted geometric fidelity.
+Here, p&#770;<sub>j</sub><sup>&#42;</sup> denotes final-stage classification confidence, and q&#770;<sub>j</sub><sup>&#42;</sup> denotes final-stage predicted geometric fidelity.
 
-The setting $\lambda=0$ gives classification-only scoring, while $\lambda=1$ gives the direct product of classification confidence and fidelity. Intermediate values retain a direct classification contribution while introducing geometric-quality weighting. FCS is an adjustable scoring rule; the assignment-dependent fidelity prediction is not treated as a statistically calibrated probability.
+The setting λ = 0 gives classification-only scoring, while λ = 1 gives the direct product of classification confidence and fidelity. Intermediate values retain a direct classification contribution while introducing geometric-quality weighting. FCS is an adjustable scoring rule; the assignment-dependent fidelity prediction is not treated as a statistically calibrated probability.
 
 | Setting | CULane | CurveLanes |
 | --- | ---: | ---: |
 | Fidelity loss weight | 0.7 | 1.0 |
-| FCS fusion parameter $\lambda$ | 0.6 | 0.4 |
-| SLR attenuation exponent $\gamma$ | 1.7 | 1.7 |
+| FCS fusion parameter λ | 0.6 | 0.4 |
+| SLR attenuation exponent γ | 1.7 | 1.7 |
 
-During training, SLR is applied at every refinement stage without fidelity-based attenuation. During inference, only the final-stage SLR residual is scaled by the following factor:
+During training, SLR is applied at every refinement stage without fidelity-based attenuation.
 
-```math
-\left(1-\hat{q}_j^{*}\right)^{\gamma}.
-```
+During inference, only the final-stage SLR residual is scaled by the following factor:
+
+<p align="center">
+<strong>(1 − q&#770;<sub>j</sub><sup>&#42;</sup>)<sup>γ</sup></strong>
+</p>
 
 This factor uses the same stage's fidelity and is applied before the coordinate update. The original regression offsets are not scaled.
 
@@ -68,23 +70,20 @@ Scores are percentages. CULane results use its test set; CurveLanes results use 
 
 ### Distant-View Evaluation
 
-Following [FENet](https://github.com/HanyangZhong/FENet), we evaluate distant-view detection using the Top 1/2 and Top 1/3 views. Their vertical cutoffs are defined as
+Following [FENet](https://github.com/HanyangZhong/FENet), we evaluate distant-view detection using the Top 1/2 and Top 1/3 views.
 
-```math
-y_{\mathrm{cut}} =
-\begin{cases}
-\left\lfloor 3H_v/4 \right\rfloor, & \text{Top 1/2 view},\\
-\left\lfloor 2H_v/3 \right\rfloor, & \text{Top 1/3 view}.
-\end{cases}
-```
+Their vertical cutoffs are defined as follows:
 
-Here, $H_v$ is the original image height, and $y$ is measured downward from the image top. The fractions refer to the lower-half reference field of the original image.
+- **Top 1/2 view:** y<sub>cut</sub> = ⌊3H<sub>v</sub>/4⌋.
+- **Top 1/3 view:** y<sub>cut</sub> = ⌊2H<sub>v</sub>/3⌋.
+
+Here, H<sub>v</sub> is the original image height, and y is measured downward from the image top. The fractions refer to the lower-half reference field of the original image.
 
 For both predictions and GT, only lane points satisfying the following condition are retained:
 
-```math
-y < y_{\mathrm{cut}}.
-```
+<p align="center">
+<strong>y &lt; y<sub>cut</sub></strong>
+</p>
 
 IoU and one-to-one matching are recomputed on the retained lane sections.
 
