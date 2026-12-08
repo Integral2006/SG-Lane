@@ -28,15 +28,17 @@ These names describe the corresponding framework and components in the revised m
 
 ## Method Details
 
-At training stage $s$, the original regression offsets and SLR residuals first update the lane geometry. The updated candidates are then matched to GT lanes again at that stage. Fidelity targets use the current-stage, post-SLR geometry: matched candidates receive LaneIoU and unmatched candidates receive zero. The targets are detached when computing the fidelity loss.
+At each training stage, the original regression offsets and SLR residuals first update the lane geometry. The updated candidates are then matched to ground-truth (GT) lanes again at that stage. Fidelity targets use the current-stage, post-SLR geometry: matched candidates receive LaneIoU and unmatched candidates receive zero. The targets are detached when computing the fidelity loss.
 
 At inference, the final-stage classification confidence and fidelity are fused as
 
-$$
+```math
 \mathrm{FCS}_j = \hat{p}_j^{*}\left[(1-\lambda)+\lambda\hat{q}_j^{*}\right].
-$$
+```
 
-Here $\lambda=0$ gives classification-only scoring, while $\lambda=1$ gives the direct product of classification confidence and fidelity. Intermediate values retain a direct classification contribution while introducing geometric-quality weighting. FCS is an adjustable scoring rule; the assignment-dependent fidelity prediction is not treated as a statistically calibrated probability.
+Here, $\hat{p}_j^{*}$ denotes classification confidence and $\hat{q}_j^{*}$ denotes predicted geometric fidelity.
+
+The setting $\lambda=0$ gives classification-only scoring, while $\lambda=1$ gives the direct product of classification confidence and fidelity. Intermediate values retain a direct classification contribution while introducing geometric-quality weighting. FCS is an adjustable scoring rule; the assignment-dependent fidelity prediction is not treated as a statistically calibrated probability.
 
 | Setting | CULane | CurveLanes |
 | --- | ---: | ---: |
@@ -44,7 +46,13 @@ Here $\lambda=0$ gives classification-only scoring, while $\lambda=1$ gives the 
 | FCS fusion parameter $\lambda$ | 0.6 | 0.4 |
 | SLR attenuation exponent $\gamma$ | 1.7 | 1.7 |
 
-During training, SLR is applied at every refinement stage without fidelity-based attenuation. During inference, only the final-stage SLR residual is scaled by $(1-\hat{q}_j^{*})^{\gamma}$, using the same stage's fidelity before the coordinate update. The original regression offsets are not scaled.
+During training, SLR is applied at every refinement stage without fidelity-based attenuation. During inference, only the final-stage SLR residual is scaled by the following factor:
+
+```math
+\left(1-\hat{q}_j^{*}\right)^{\gamma}.
+```
+
+This factor uses the same stage's fidelity and is applied before the coordinate update. The original regression offsets are not scaled.
 
 ## Main Results
 
@@ -60,7 +68,25 @@ Scores are percentages. CULane results use its test set; CurveLanes results use 
 
 ### Distant-View Evaluation
 
-Following [FENet](https://github.com/HanyangZhong/FENet), Top 1/2 and Top 1/3 views use vertical cutoffs $\lfloor3H_v/4\rfloor$ and $\lfloor2H_v/3\rfloor$, respectively. The fractions refer to the lower-half reference field of the original image. With $y$ measured downward from the image top, predictions and GT retain points with $y<y_{\mathrm{cut}}$; IoU and one-to-one matching are recomputed on the retained sections.
+Following [FENet](https://github.com/HanyangZhong/FENet), we evaluate distant-view detection using the Top 1/2 and Top 1/3 views. Their vertical cutoffs are defined as
+
+```math
+y_{\mathrm{cut}} =
+\begin{cases}
+\left\lfloor 3H_v/4 \right\rfloor, & \text{Top 1/2 view},\\
+\left\lfloor 2H_v/3 \right\rfloor, & \text{Top 1/3 view}.
+\end{cases}
+```
+
+Here, $H_v$ is the original image height, and $y$ is measured downward from the image top. The fractions refer to the lower-half reference field of the original image.
+
+For both predictions and GT, only lane points satisfying the following condition are retained:
+
+```math
+y < y_{\mathrm{cut}}.
+```
+
+IoU and one-to-one matching are recomputed on the retained lane sections.
 
 | Evaluation set | View | Metric | CLRerNet | SG-Lane | Gain (percentage points) |
 | --- | --- | --- | ---: | ---: | ---: |
